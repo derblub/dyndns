@@ -31,7 +31,11 @@ stub ssh-agent '[ "${1-}" = -k ] && exit 0
 printf "SSH_AUTH_SOCK=/tmp/stub.sock; export SSH_AUTH_SOCK;\nSSH_AGENT_PID=4242; export SSH_AGENT_PID;\necho Agent pid 4242;\n"'
 stub dig       'case "$*" in *myip*) printf "%b" "${FAKE_MY_IP-}";; *) printf "%b" "${FAKE_DNS_IP-}";; esac'
 stub ssh       'case "$*" in *SELECT\ id*) printf "%b" "${FAKE_ROW-}";; *UPDATE*) printf "ROW_COUNT()\n%s\n" "${FAKE_COUNT-1}";; esac'
-stub mailx     'cat > /dev/null'
+stub mailx     'cat > /dev/null
+if [[ $MAILRC == /dev/fd/3 && $* != *smtp-auth-password* ]] &&
+   grep -q "^wysh set smtp-auth-password=." <&3; then
+    echo private-mail-config >> "$CALLS"
+fi'
 
 # --- helpers -----------------------------------------------------------------
 # run NAME [VAR=value ...]: runs the script with a fresh configuration and state
@@ -89,6 +93,7 @@ expect_status 0
 expect_call "UPDATE psa.dns_recs SET val='1.2.3.4', displayVal='1.2.3.4' WHERE id=7;"
 expect_call "/opt/psa/admin/bin/dnsmng|--update|home.example.com|"
 expect_call "mailx|-s|[dyndns] new IP: 1.2.3.4|"
+expect_call "private-mail-config"
 expect_log "new IP: 1.2.3.4"
 [ "$(cat "$DIR/state/last-ip")" = 1.2.3.4 ] || fail "last-ip not saved"
 expect_agent_stopped

@@ -43,7 +43,7 @@ On the machine that runs the script:
 - the OpenSSH client (`ssh`, `ssh-agent`, `ssh-add`)
 - `dig` (in `dnsutils` or `bind-tools`, depending on the distribution)
 - `wget`
-- a `mailx` that can send through SMTP with `-S smtp=...`, for example s-nail or heirloom-mailx
+- s-nail as `mailx` with support for `wysh set` and `MAILRC=/dev/fd/3` (tested with 14.9.25)
 
 On the Plesk server:
 

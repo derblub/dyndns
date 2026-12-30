@@ -23,6 +23,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Security
 
+- Pass the SMTP password to `mailx` through a private file descriptor.
 - The WAN IP from the DNS answer has to be a single IPv4 address now. Before, the script put whatever the answer held into the SQL statement and into the command line it runs on the Plesk server over SSH, so a forged DNS answer could have changed other records or run commands there. Anything else is logged and mailed as an error, and nothing is sent to the server.
 
 ### Fixed
