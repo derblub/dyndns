@@ -65,14 +65,18 @@ send_mail(){
     # MAILTO is an array or a space-separated string; splitting it is intended
     # shellcheck disable=SC2068
     recipients=$(echo ${MAILTO[@]} | tr ' ' ',')
-    cat << EOF | mailx \
+    # s-nail reads the startup command from a private descriptor. Keep the
+    # message on stdin and single-quote the value for its wysh parser.
+    [[ $SMTPPASSWORD != *[[:cntrl:]]* ]] || return 1
+    local quote="'\\''" escaped
+    escaped=${SMTPPASSWORD//\'/"$quote"}
+    cat << EOF | MAILRC=/dev/fd/3 mailx 3<<<"wysh set smtp-auth-password='$escaped'" \
                         -s "[dyndns] $subject" \
                         -r "$SMTPFROM" \
                         -S smtp="smtp://$SMTPSERVER:$SMTPPORT" \
                         -S smtp-use-starttls \
                         -S smtp-auth=login \
                         -S smtp-auth-user="$SMTPUSER" \
-                        -S smtp-auth-password="$SMTPPASSWORD" \
                         -S ssl-verify=ignore \
                         ${recipients:+"$recipients"}
 $body
